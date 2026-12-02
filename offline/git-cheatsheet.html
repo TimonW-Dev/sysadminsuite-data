@@ -1,0 +1,1021 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Git &amp; GitHub Cheatsheet – sysadminsuite.com Offline Preview</title>
+  <style>
+:root {
+  --bg: #0f1419;
+  --panel: #19212b;
+  --border: #2b3644;
+  --text: #e6edf3;
+  --muted: #8b98a8;
+  --accent: #4aa8ff;
+  --on-accent: #04121f;
+  --favorite: #f2c230;
+  --danger: #ff6b6b;
+  --danger-text: #ff9b9b;
+  --danger-strong: #c24141;
+  --ok-text: #72d88c;
+  --ok-strong: #32834b;
+  --radius: 10px;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #f4f6f9;
+  --panel: #ffffff;
+  --border: #cdd5df;
+  --text: #17202a;
+  --muted: #5b6776;
+  --accent: #0b63c5;
+  --on-accent: #ffffff;
+  --favorite: #8a6100;
+  --danger: #c62828;
+  --danger-text: #b3261e;
+  --danger-strong: #c62828;
+  --ok-text: #1b6e35;
+  --ok-strong: #2e8b4c;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+a { color: var(--accent); }
+header, footer, main { width: 100%; max-width: 1920px; margin: 0 auto; padding: 1rem clamp(.75rem, 2vw, 2rem); }
+main { flex: 1; }
+header { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+header .logo { font-weight: 700; font-size: 1.3rem; color: var(--text); text-decoration: none; }
+footer { color: var(--muted); font-size: .9rem; border-top: 1px solid var(--border); margin-top: 2rem; }
+footer a { margin-right: 1rem; }
+input[type="search"], input[type="text"], textarea, select, button {
+  font: inherit; color: var(--text); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 6px; padding: .5rem .7rem;
+}
+button { cursor: pointer; background: var(--accent); color: var(--on-accent); border: 0; font-weight: 600; }
+.offline-download-button {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 2.4rem; padding: .5rem .85rem;
+  border: 1px solid transparent; border-radius: 6px;
+  background: var(--accent); color: var(--on-accent);
+  font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
+}
+.offline-download-button:hover { filter: brightness(1.05); }
+.offline-download-button:disabled { cursor: wait; opacity: .65; }
+.download-disclosure, .download-status { color: var(--muted); font-size: .9rem; }
+.offline-download-icon {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+}
+.offline-download-icon svg { width: 1.25rem; height: 1.25rem; }
+.offline-download-icon:hover { border-color: var(--accent); }
+.offline-download-icon:disabled { cursor: wait; opacity: .65; }
+.offline-download-icon:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.offline-download-icon::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + .4rem);
+  right: 0;
+  width: max-content;
+  max-width: min(16rem, calc(100vw - 2rem));
+  padding: .45rem .6rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: .8rem;
+  font-weight: 400;
+  line-height: 1.35;
+  text-align: left;
+  white-space: normal;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .25);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-.15rem);
+  transition: opacity .12s ease, transform .12s ease, visibility .12s;
+  pointer-events: none;
+}
+.offline-download-icon:hover::after,
+.offline-download-icon:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+.header-download-slot {
+  display: flex;
+  flex: 0 0 2.4rem;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+}
+.download-status:empty { display: none; }
+.tool-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }
+.tool-title-row h1 { margin: 0; }
+.tool-title-row .offline-download-icon::after { right: auto; left: 0; }
+.theme-toggle {
+  display: grid; width: 2.25rem; height: 2.25rem; place-items: center; padding: 0;
+  background: var(--panel); color: var(--text); border: 1px solid var(--border); line-height: 1;
+}
+.theme-toggle:hover { border-color: var(--accent); }
+.search { flex: 1 1 300px; min-width: 220px; max-width: 620px; order: 1; }
+.search input { width: 100%; }
+.header-preferences { display: flex; align-items: center; gap: .75rem; margin-left: auto; order: 2; }
+.site-clock { display: flex; align-items: center; gap: .45rem; color: var(--muted); font-size: .9rem; white-space: nowrap; }
+#clock-separator { color: var(--border); }
+.display-settings { position: relative; }
+.display-settings summary {
+  display: grid; width: 2.25rem; height: 2.25rem; place-items: center;
+  border: 1px solid var(--border); border-radius: 6px; color: var(--muted);
+  cursor: pointer; list-style: none;
+}
+.display-settings summary::-webkit-details-marker { display: none; }
+.display-settings summary:hover, .display-settings summary:focus-visible { color: var(--text); border-color: var(--accent); }
+.settings-menu {
+  position: absolute; z-index: 20; top: calc(100% + .4rem); right: 0;
+  display: grid; gap: .5rem; min-width: 150px; padding: .75rem;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--panel);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .25);
+}
+.settings-menu label { display: flex; align-items: center; gap: .5rem; white-space: nowrap; }
+.settings-menu input { accent-color: var(--accent); }
+.display-settings { order: 3; }
+.theme-toggle { order: 4; }
+.tool-search { position: relative; }
+.tool-search-results {
+  position: absolute; z-index: 20; top: calc(100% + .3rem); left: 0; right: 0;
+  max-height: min(60vh, 360px); overflow-y: auto; padding: .25rem;
+  border: 1px solid var(--border); border-radius: 8px;
+  background: var(--panel); box-shadow: 0 4px 16px rgba(0, 0, 0, .25);
+}
+.tool-search-results a, .tool-search-results .no-tool-results {
+  display: block; padding: .5rem .6rem; border-radius: 5px;
+}
+.tool-search-results a { color: var(--text); text-decoration: none; }
+.tool-search-results a:hover, .tool-search-results a:focus-visible { background: var(--bg); outline: none; }
+.tool-search-results .no-tool-results { color: var(--muted); }
+.prose { max-width: 760px; }
+.prose h1, .prose h2 { margin-top: 1.6em; }
+.prose table { border-collapse: collapse; width: 100%; }
+.prose th, .prose td { border: 1px solid var(--border); padding: .5rem; text-align: left; }
+.hidden { display: none !important; }
+
+@media (max-width: 600px) {
+  header { gap: .75rem; }
+  header .logo { order: 0; }
+  header .theme-toggle { order: 1; margin-left: auto; }
+  .display-settings { order: 2; }
+  header .search { order: 3; flex: 1 1 100%; min-width: 100%; max-width: none; }
+  .header-preferences { order: 4; width: 100%; justify-content: flex-end; margin-left: 0; }
+}
+
+/* consent overlay */
+#consent .consent-changed { color: var(--favorite); font-weight: 600; }
+#consent .consent-links a { margin-right: 1rem; }
+#consent {
+  position: fixed; inset: 0; background: rgba(0,0,0,.75);
+  display: flex; align-items: center; justify-content: center; padding: 1rem; z-index: 100;
+}
+#consent .box {
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+  max-width: 560px; padding: 1.5rem; max-height: 90vh; overflow: auto;
+}
+
+/* Overview grid: tiles span w columns / h rows (set in tools/config.js). */
+/* One column grid for all categories: each category spans as many columns as its tiles
+   need (set in app.js), so tiles line up across categories and wrap as a whole. */
+#categories {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0 1rem;
+  align-items: start;
+}
+.category { min-width: 0; margin-bottom: 1.5rem; }
+.category.favorites { grid-column: 1 / -1; }
+.category > h2 { margin: 1rem 0 .6rem; font-size: 1.1rem; }
+.category-toggle {
+  display: inline-flex; align-items: center; gap: .5rem;
+  padding: .15rem .4rem .15rem 0; border: 0; background: none;
+  color: var(--muted); font: inherit; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .05em; text-align: left;
+}
+.category-toggle:hover { color: var(--text); }
+.category-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chevron { display: inline-block; transition: transform .15s; }
+.collapsed .chevron { transform: rotate(-90deg); }
+.favorites .category-toggle { color: var(--favorite); }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-auto-rows: minmax(180px, auto);
+  gap: 1rem;
+}
+.grid[hidden] { display: none; }
+.w-2 { grid-column: span 2; }
+.w-3 { grid-column: span 3; }
+.w-4 { grid-column: span 4; }
+.h-2 { grid-row: span 2; }
+.h-3 { grid-row: span 3; }
+@media (max-width: 900px) {
+  .w-3, .w-4 { grid-column: span 2; }
+}
+@media (max-width: 600px) {
+  #categories,
+  .grid { grid-template-columns: 1fr; }
+  .w-2, .w-3, .w-4 { grid-column: auto; }
+}
+.tile {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  min-width: 0;
+}
+.tile-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.tile h3 { margin: 0; font-size: 1.05rem; }
+.tile-actions { display: flex; gap: .35rem; flex-shrink: 0; }
+.tile .open, .tile .tile-star, .tile .tile-handle {
+  text-decoration: none; font-size: 1.1rem; line-height: 1; font-weight: 400;
+  padding: .25rem .5rem; border: 1px solid var(--border); border-radius: 6px;
+  background: transparent; color: var(--accent);
+}
+.tile .open:hover, .tile .tile-star:hover, .tile .tile-handle:hover { border-color: var(--accent); }
+.tile .tile-star[aria-pressed="true"] { color: var(--favorite); border-color: var(--favorite); }
+.tile .tile-handle { margin-right: .5rem; color: var(--muted); }
+.tile-head h3 { flex: 1; min-width: 0; }
+.reorder-hint {
+  position: fixed;
+  z-index: 1000;
+  left: 50%;
+  bottom: 1rem;
+  max-width: calc(100vw - 2rem);
+  padding: .65rem .9rem;
+  transform: translateX(-50%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .35);
+  font-size: .9rem;
+  text-align: center;
+}
+.desc { margin: 0; color: var(--muted); font-size: .9rem; }
+.offline-status {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  width: fit-content;
+  max-width: 100%;
+  margin: .25rem 0;
+  padding: .3rem .65rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: .82rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+.offline-status::before {
+  content: "";
+  width: .55rem;
+  height: .55rem;
+  flex: 0 0 .55rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+.offline-status.works-offline {
+  color: var(--ok-text);
+  background: rgba(114, 216, 140, .1);
+}
+.offline-status.requires-internet {
+  color: var(--favorite);
+  background: rgba(242, 194, 48, .1);
+}
+.offline-status-note { margin: 0; color: var(--muted); font-size: .9rem; }
+.download-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: .5rem; }
+.body { display: flex; flex-direction: column; gap: .5rem; }
+.body label { font-size: .85rem; color: var(--muted); }
+.out { font-family: ui-monospace, monospace; word-break: break-all; }
+.empty { color: var(--muted); }
+
+.tool-info {
+  display: inline-grid;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-left: .25rem;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  color: var(--muted);
+  cursor: help;
+  font-size: .75rem;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: middle;
+}
+.tool-info:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* standalone tool page */
+.crumbs { color: var(--muted); font-size: .9rem; }
+.tool-page-body { margin-top: 1rem; min-height: 40vh; }
+
+
+.offline-license summary { cursor: pointer; }
+.offline-license pre {
+  max-width: 100%;
+  max-height: 24rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: .78rem;
+}
+
+.git-cheatsheet code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .85em;
+}
+.git-cheatsheet .cs-rows {
+  display: grid;
+  grid-template-columns: fit-content(62%) minmax(0, 1fr);
+  gap: .15rem .9rem;
+  align-items: baseline;
+}
+.git-cheatsheet .cs-cmd {
+  overflow-wrap: anywhere;
+  color: var(--accent);
+}
+.git-cheatsheet .cs-cmd-only { grid-column: 1 / -1; }
+.git-cheatsheet .cs-comment { color: var(--muted); font-size: .85rem; }
+.git-cheatsheet .cs-comment code { color: var(--text); }
+
+/* Tool page: sections flow into as many columns as fit. */
+.tool-page-body .git-cheatsheet {
+  columns: 520px;
+  column-gap: 2rem;
+}
+.git-cheatsheet .cs-section {
+  break-inside: avoid;
+  margin-bottom: 1.5rem;
+}
+.git-cheatsheet .cs-section h2 {
+  margin: 0 0 .6rem;
+  padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 1.1rem;
+}
+.git-cheatsheet .cs-block {
+  margin-bottom: .9rem;
+  padding: .6rem .75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+}
+.git-cheatsheet .cs-heading { margin: 0 0 .4rem; font-size: .85rem; font-weight: 700; color: var(--muted); }
+.git-cheatsheet .cs-heading code { color: var(--text); }
+.git-cheatsheet .cs-note { margin: .6rem 0 0; font-size: .85rem; }
+.git-cheatsheet .cs-warn { color: var(--danger-text); }
+
+@media (max-width: 600px) {
+  .git-cheatsheet .cs-rows { grid-template-columns: 1fr; gap: 0; }
+  .git-cheatsheet .cs-comment { margin-bottom: .3rem; }
+}
+
+  </style>
+  <script>
+// Classic script in <head>: applies the saved theme before first paint (no flash). Default: dark.
+(function () {
+  const KEY = 'sas-theme';
+  const root = document.documentElement;
+
+  function read() {
+    try { return localStorage.getItem(KEY) === 'light' ? 'light' : 'dark'; } catch { return 'dark'; }
+  }
+
+  function apply(theme) {
+    root.dataset.theme = theme;
+  }
+
+  apply(read());
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const header = document.querySelector('header');
+    if (!header) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'theme-toggle';
+
+    function update() {
+      const light = root.dataset.theme === 'light';
+      button.textContent = light ? '☾' : '☀';
+      const label = light ? 'Switch to dark mode' : 'Switch to light mode';
+      button.title = label;
+      button.setAttribute('aria-label', label);
+    }
+
+    button.addEventListener('click', () => {
+      const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+      apply(next);
+      try { localStorage.setItem(KEY, next); } catch { /* storage blocked: applies for this page only */ }
+      update();
+    });
+    update();
+    header.append(button);
+  });
+})();
+
+  </script>
+</head>
+<body>
+  <header>
+    <a class="logo" href="index.html">sysadminsuite.com</a>
+  </header>
+  <main>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">← Offline tools</a></nav>
+    <h1>Git &amp; GitHub Cheatsheet</h1>
+    <p class="desc">The most essential Git commands for everyday use. Open the tool page for the full cheatsheet.</p>
+    <p class="offline-status works-offline">Works offline</p>
+    
+    <div id="tool-body" class="tile tool-page-body body"></div>
+  </main>
+  <footer>
+    <p>Generated and modified offline version of Git &amp; GitHub Cheatsheet. Source:
+      <a href="https://github.com/TimonW-Dev/TimonW-Dev.github.io/blob/main/tools/git-cheatsheet/tool.js">GitHub</a>.</p>
+    <p>Copyright 2026 TimonW-Dev. Licensed under the Apache License, Version 2.0.</p>
+    <details class="offline-license">
+      <summary>Apache License 2.0 (full text)</summary>
+      <pre>                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      &quot;License&quot; shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      &quot;Licensor&quot; shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      &quot;Legal Entity&quot; shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      &quot;control&quot; means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      &quot;You&quot; (or &quot;Your&quot;) shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      &quot;Source&quot; form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      &quot;Object&quot; form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      &quot;Work&quot; shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      &quot;Derivative Works&quot; shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      &quot;Contribution&quot; shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, &quot;submitted&quot;
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as &quot;Not a Contribution.&quot;
+
+      &quot;Contributor&quot; shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a &quot;NOTICE&quot; text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an &quot;AS IS&quot; BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets &quot;[]&quot;
+      replaced with your own identifying information. (Don&#x27;t include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same &quot;printed page&quot; as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright 2026 TimonW-Dev
+
+   Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+</pre>
+    </details>
+    <p>Use at your own risk. No warranty; liability is excluded to the extent permitted by law.</p>
+  </footer>
+  <script>
+// Block: optional heading, rows [command, comment?] and optional note.
+// Text between backticks is rendered as <code>; all text is inserted via textContent.
+const compact = [
+  ['git clone <url>', 'Download a repository'],
+  ['git switch main', 'Switch to main'],
+  ['git switch -c <branch>', 'Create and switch to a new branch'],
+  ['git add .', 'Stage all changes'],
+  ['git commit -m "<message>"', 'Commit locally'],
+  ['git push', 'Upload commits to GitHub'],
+  ['git pull', 'Fetch and integrate upstream changes'],
+  ['git merge <branch>', 'Merge a branch into the current one'],
+  ['git status', 'Check the current state'],
+];
+
+const sections = [
+  {
+    title: 'One-time setup',
+    blocks: [
+      {
+        rows: [
+          ['git config --global user.name "Your Name"'],
+          ['git config --global user.email "you@example.com"'],
+        ],
+        note: 'Replace the example name and email with your own.',
+      },
+    ],
+  },
+  {
+    title: 'Clone a repository',
+    blocks: [
+      {
+        rows: [
+          ['git clone <url>', 'Download the repository'],
+          ['cd <repo>', 'Enter the repository folder'],
+        ],
+        note: 'On GitHub, create a repository or open an existing one and copy the URL under **Code → HTTPS**. Replace `<url>` and `<repo>` with the URL and folder name, without the angle brackets.',
+      },
+    ],
+  },
+  {
+    title: 'Standard workflow',
+    blocks: [
+      {
+        heading: 'Update → edit → commit → push',
+        rows: [
+          ['git pull', 'Get the latest changes'],
+          ['git status', 'Check the state'],
+          ['git add .', 'Stage all changes'],
+          ['git commit -m "<message>"', 'Commit locally'],
+          ['git push', 'Upload to GitHub'],
+        ],
+        note: '**Note:** Run `git pull` before editing. If new changes appeared on GitHub in the meantime, `git pull --rebase` may be needed before the push.',
+      },
+      {
+        rows: [
+          ['git status', 'Check the state'],
+          ['git diff', 'Show changes'],
+          ['git add <file>', 'Stage a single file'],
+          ['git add .', 'Stage all changes'],
+          ['git commit -m "<message>"', 'Commit locally'],
+          ['git pull', 'Fetch and integrate upstream changes'],
+          ['git push', 'Upload commits to GitHub'],
+          ['git log --oneline -10', 'Show the last 10 commits'],
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Branches & pull requests',
+    blocks: [
+      {
+        heading: 'Typical flow',
+        rows: [
+          ['git switch main', 'Go to the main branch'],
+          ['git pull', 'Update main'],
+          ['git switch -c <branch>', 'Create a new branch and switch to it'],
+          ['git add .'],
+          ['git commit -m "<message>"'],
+          ['git push --set-upstream origin <branch>', 'Publish the branch'],
+        ],
+        note: 'Then create a **pull request** on GitHub and merge the changes into `main`. `--set-upstream` links the local branch to the remote branch; afterwards `git push` is usually enough.',
+      },
+      {
+        rows: [
+          ['git branch', 'List branches'],
+          ['git branch -a', 'List local and remote branches'],
+          ['git switch <branch>', 'Switch branch'],
+          ['git switch -c <branch>', 'Create and switch'],
+          ['git push --set-upstream origin <branch>', 'Push a new branch for the first time'],
+          ['git branch -d <branch>', 'Delete a local branch (only if merged)'],
+          ['git branch -D <branch>', 'Delete a local branch (force)'],
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Merge',
+    blocks: [
+      {
+        heading: 'Merge a branch into main locally',
+        rows: [
+          ['git switch main', 'Go to the target branch'],
+          ['git pull', 'Update it first'],
+          ['git merge <branch>', 'Merge <branch> into the current branch'],
+          ['git push', 'Upload the result'],
+        ],
+        note: 'The merge always happens **into the branch you are currently on**. Alternatively, merge via a pull request on GitHub.',
+      },
+      {
+        rows: [
+          ['git merge --no-ff <branch>', 'Always create a merge commit'],
+          ['git merge --abort', 'Cancel a merge with conflicts'],
+          ['git branch --merged', 'List branches already merged'],
+          ['git branch -d <branch>', 'Delete the merged branch'],
+        ],
+      },
+      {
+        heading: 'Merge conflict',
+        rows: [
+          ['git status', 'Show conflicted files'],
+          ['git add <file>', 'Mark a file as resolved'],
+          ['git commit', 'Finish the merge'],
+        ],
+        note: 'Open the conflicted files, resolve the sections between `<<<<<<<`, `=======` and `>>>>>>>`, then stage the files and commit.',
+      },
+    ],
+  },
+  {
+    title: 'Undo changes',
+    blocks: [
+      {
+        rows: [
+          ['git diff', 'Review changes'],
+          ['git restore <file>', 'Discard changes in a file'],
+          ['git restore --staged <file>', 'Undo `git add`'],
+          ['git reset --soft HEAD~1', 'Undo the last commit, keep the changes'],
+        ],
+        note: '**Caution:** `git restore <file>` discards unsaved changes of that file. `git reset --hard` can delete local changes permanently.',
+        warn: true,
+      },
+      {
+        heading: 'Case A: commit not pushed yet',
+        rows: [['git reset --soft HEAD~1']],
+        note: 'The last commit is removed. The changes stay staged and can be edited or committed again.',
+      },
+      {
+        heading: 'Case B: commit already pushed to your own branch',
+        rows: [
+          ['git reset --soft HEAD~1'],
+          ['git push --force-with-lease'],
+        ],
+        note: 'GitHub still points to the old commit, so the remote branch must be reset too. `--force-with-lease` refuses to overwrite changes made by others in the meantime. **Important:** only use it on your own branch.',
+      },
+      {
+        heading: 'Case C: commit pushed to a shared branch',
+        rows: [
+          ['git revert HEAD'],
+          ['git push'],
+        ],
+        note: '`git revert` creates a new commit that undoes the last commit. The history stays intact and no force push is needed.',
+      },
+    ],
+  },
+  {
+    title: 'Common problems',
+    blocks: [
+      {
+        rows: [
+          ['nothing to commit', 'No new changes, or already committed'],
+          ['rejected (push)', '`git pull --rebase`, then `git push`'],
+          ['Wrong branch', '`git branch` to check, then `git switch main`'],
+          ['File staged by mistake', '`git restore --staged <file>`'],
+          ['No remote configured', '`git remote -v` to check'],
+          ['Merge conflict', '`git status`, resolve the files, finish the merge or rebase step'],
+        ],
+      },
+      {
+        heading: 'Conflict during a rebase',
+        rows: [
+          ['git add <file>', 'After fixing the conflicts'],
+          ['git rebase --continue', 'Continue with the next step'],
+          ['git rebase --abort', 'Cancel the rebase'],
+        ],
+        note: 'Repeat for further conflicts, then push.',
+      },
+    ],
+  },
+  {
+    title: 'GitHub connection',
+    blocks: [
+      {
+        rows: [
+          ['git remote -v', 'Show remote connections'],
+          ['git remote add origin <url>', 'Add a remote'],
+          ['git remote set-url origin <url>', 'Change the remote URL'],
+          ['git branch -a', 'Show local and remote branches'],
+        ],
+      },
+      {
+        heading: 'Fetch vs. pull',
+        rows: [
+          ['git fetch', 'Fetch from the default remote without changing local branches'],
+          ['git fetch --all', 'Fetch from all remotes without changing local branches'],
+          ['git pull', 'Fetch and merge or rebase the current branch\'s upstream'],
+        ],
+        note: '`--all` means all remotes, not all local branches; remotes configured to skip fetch-all are excluded. `git pull` normally requires an upstream branch.',
+      },
+      {
+        heading: 'Reset a local branch to match origin',
+        rows: [
+          ['git fetch origin', 'Fetch updates from the origin remote'],
+          ['git reset --hard origin/<your-branch-name>', 'Reset the current branch and working files to match the remote branch'],
+        ],
+        note: '**Caution:** `git reset --hard` permanently discards uncommitted changes. Replace `<your-branch-name>` with the branch name.',
+        warn: true,
+      },
+      {
+        heading: 'Why fetch?',
+        rows: [
+          ['git log --oneline HEAD..@{u}', 'Show incoming commits'],
+          ['git diff HEAD...@{u}', 'Show changes made upstream since the branches diverged'],
+        ],
+        note: '`git fetch` updates remote-tracking branches such as `origin/main` without changing your current branch or working files. This lets you inspect incoming changes before deciding whether to merge or rebase. Run these commands after fetching; `@{u}` refers to the current branch’s configured upstream.',
+      },
+    ],
+  },
+  {
+    title: 'Important files',
+    blocks: [
+      {
+        rows: [
+          ['.git/config', 'Repository-local Git configuration'],
+          ['~/.gitconfig', 'Global Git configuration for the current user'],
+          ['.gitignore', 'Patterns for intentionally untracked files to ignore'],
+        ],
+        note: '`.gitignore` does not stop Git from tracking files that are already tracked.',
+      },
+    ],
+  },
+  {
+    title: 'Quick reference',
+    blocks: [
+      {
+        rows: [
+          ['clone', 'Download a repository'],
+          ['fetch', 'Download remote changes without integrating them'],
+          ['pull', 'Fetch and integrate changes into the current branch'],
+          ['add', 'Stage changes'],
+          ['commit', 'Save changes locally'],
+          ['push', 'Upload commits to GitHub'],
+          ['switch', 'Switch branch'],
+          ['merge', 'Combine branches'],
+          ['status', 'Check the current state'],
+          ['revert', 'Undo changes with a new commit'],
+          ['reset', 'Move the local branch to an earlier commit'],
+        ],
+        note: '**Rule of thumb:** `pull` → edit → `add` → `commit` → `push`.',
+      },
+    ],
+  },
+];
+
+// Splits `code` and **bold** markers into text nodes and elements.
+function appendRich(parent, text) {
+  for (const part of text.split(/(`[^`]*`|\*\*[^*]*\*\*)/)) {
+    if (!part) continue;
+    if (part.startsWith('`')) {
+      const code = document.createElement('code');
+      code.textContent = part.slice(1, -1);
+      parent.append(code);
+    } else if (part.startsWith('**')) {
+      const strong = document.createElement('strong');
+      strong.textContent = part.slice(2, -2);
+      parent.append(strong);
+    } else {
+      parent.append(document.createTextNode(part));
+    }
+  }
+}
+
+function buildRows(rows) {
+  const list = document.createElement('div');
+  list.className = 'cs-rows';
+  for (const [command, comment] of rows) {
+    const code = document.createElement('code');
+    code.className = 'cs-cmd';
+    code.textContent = command;
+    if (comment) {
+      const note = document.createElement('span');
+      note.className = 'cs-comment';
+      appendRich(note, comment);
+      list.append(code, note);
+    } else {
+      code.classList.add('cs-cmd-only');
+      list.append(code);
+    }
+  }
+  return list;
+}
+
+function buildBlock(block) {
+  const el = document.createElement('div');
+  el.className = 'cs-block';
+  if (block.heading) {
+    const heading = document.createElement('p');
+    heading.className = 'cs-heading';
+    appendRich(heading, block.heading);
+    el.append(heading);
+  }
+  el.append(buildRows(block.rows));
+  if (block.note) {
+    const note = document.createElement('p');
+    note.className = block.warn ? 'cs-note cs-warn' : 'cs-note';
+    appendRich(note, block.note);
+    el.append(note);
+  }
+  return el;
+}
+
+const offlineTool = {
+  title: 'Git & GitHub Cheatsheet',
+  description: 'The most essential Git commands for everyday use. Open the tool page for the full cheatsheet.',
+  tags: ['git', 'github', 'cheatsheet', 'clone', 'commit', 'push', 'pull', 'fetch', 'branch', 'merge', 'rebase', 'revert', 'reset', 'cli'],
+  render(el) {
+    const root = document.createElement('div');
+    root.className = 'git-cheatsheet';
+
+    // The tool page body carries .tool-page-body; the overview tile shows the short version.
+    if (!el.classList.contains('tool-page-body')) {
+      root.classList.add('cs-compact');
+      root.append(buildRows(compact));
+      el.append(root);
+      return;
+    }
+
+    for (const section of sections) {
+      const wrap = document.createElement('section');
+      wrap.className = 'cs-section';
+      const title = document.createElement('h2');
+      title.textContent = section.title;
+      wrap.append(title, ...section.blocks.map(buildBlock));
+      root.append(wrap);
+    }
+    el.append(root);
+  },
+};
+
+offlineTool.render(document.getElementById('tool-body'));
+  </script>
+
+</body>
+</html>
