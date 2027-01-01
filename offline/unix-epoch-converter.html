@@ -59,65 +59,51 @@ input[type="search"], input[type="text"], textarea, select, button {
   font: inherit; color: var(--text); background: var(--bg);
   border: 1px solid var(--border); border-radius: 6px; padding: .5rem .7rem;
 }
+input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+textarea,
+select { min-height: 2.625rem; }
 button { cursor: pointer; background: var(--accent); color: var(--on-accent); border: 0; font-weight: 600; }
-.offline-download-button {
-  display: inline-flex; align-items: center; justify-content: center;
-  min-height: 2.4rem; padding: .5rem .85rem;
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  min-height: 2.625rem; padding: .5rem .85rem;
   border: 1px solid transparent; border-radius: 6px;
   background: var(--accent); color: var(--on-accent);
-  font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
+  font: inherit; font-weight: 600; line-height: inherit;
+  text-decoration: none; cursor: pointer;
+  transition: background-color .15s, border-color .15s, color .15s, filter .15s;
 }
-.offline-download-button:hover { filter: brightness(1.05); }
-.offline-download-button:disabled { cursor: wait; opacity: .65; }
+.button:hover:not(:disabled) { filter: brightness(1.08); }
+.button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.button:disabled { cursor: not-allowed; opacity: .65; }
+.button--secondary {
+  border-color: var(--border);
+  background: var(--panel);
+  color: var(--text);
+}
+.button--secondary:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--bg);
+  filter: none;
+}
+.button--icon {
+  width: 2.4rem; height: 2.4rem; min-height: 2.4rem; padding: 0;
+  flex: 0 0 2.4rem; line-height: 1;
+}
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+:root input:focus,
+:root textarea:focus,
+:root select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
 #download-all { margin: 1rem 0 1.25rem; }
 .download-disclosure, .download-status { color: var(--muted); font-size: .9rem; }
-.offline-download-icon {
-  position: relative;
-  display: inline-grid;
-  place-items: center;
-  width: 2.4rem;
-  height: 2.4rem;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--panel);
-  color: var(--text);
-}
 .offline-download-icon svg { width: 1.25rem; height: 1.25rem; }
-.offline-download-icon:hover { border-color: var(--accent); }
-.offline-download-icon:disabled { cursor: wait; opacity: .65; }
-.offline-download-icon:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.offline-download-icon::after {
-  content: attr(data-tooltip);
-  position: absolute;
-  z-index: 30;
-  top: calc(100% + .4rem);
-  right: 0;
-  width: max-content;
-  max-width: min(16rem, calc(100vw - 2rem));
-  padding: .45rem .6rem;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--panel);
-  color: var(--text);
-  font-size: .8rem;
-  font-weight: 400;
-  line-height: 1.35;
-  text-align: left;
-  white-space: normal;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, .25);
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(-.15rem);
-  transition: opacity .12s ease, transform .12s ease, visibility .12s;
-  pointer-events: none;
-}
-.offline-download-icon:hover::after,
-.offline-download-icon:focus-visible::after {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-}
 .header-download-slot {
   display: flex;
   flex: 0 0 2.4rem;
@@ -129,25 +115,16 @@ button { cursor: pointer; background: var(--accent); color: var(--on-accent); bo
 .download-status:empty { display: none; }
 .tool-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }
 .tool-title-row h1 { margin: 0; }
-.tool-title-row .offline-download-icon::after { right: auto; left: 0; }
-.theme-toggle {
-  display: grid; width: 2.25rem; height: 2.25rem; place-items: center; padding: 0;
-  background: var(--panel); color: var(--text); border: 1px solid var(--border); line-height: 1;
-}
-.theme-toggle:hover { border-color: var(--accent); }
-.search { flex: 1 1 300px; min-width: 220px; max-width: 620px; order: 1; }
+.search { flex: 1 1 300px; min-width: 220px; max-width: 620px; }
 .search input { width: 100%; }
-.header-preferences { display: flex; align-items: center; gap: .75rem; margin-left: auto; order: 2; }
+.header-preferences { display: flex; align-items: center; gap: .75rem; margin-left: auto; }
 .site-clock { display: flex; align-items: center; gap: .45rem; color: var(--muted); font-size: .9rem; white-space: nowrap; }
 #clock-separator { color: var(--border); }
 .display-settings { position: relative; }
 .display-settings summary {
-  display: grid; width: 2.25rem; height: 2.25rem; place-items: center;
-  border: 1px solid var(--border); border-radius: 6px; color: var(--muted);
   cursor: pointer; list-style: none;
 }
 .display-settings summary::-webkit-details-marker { display: none; }
-.display-settings summary:hover, .display-settings summary:focus-visible { color: var(--text); border-color: var(--accent); }
 .settings-menu {
   position: absolute; z-index: 20; top: calc(100% + .4rem); right: 0;
   display: grid; gap: .5rem; min-width: 150px; padding: .75rem;
@@ -156,8 +133,6 @@ button { cursor: pointer; background: var(--accent); color: var(--on-accent); bo
 }
 .settings-menu label { display: flex; align-items: center; gap: .5rem; white-space: nowrap; }
 .settings-menu input { accent-color: var(--accent); }
-.display-settings { order: 3; }
-.theme-toggle { order: 4; }
 .tool-search { position: relative; }
 .tool-search-results {
   position: absolute; z-index: 20; top: calc(100% + .3rem); left: 0; right: 0;
@@ -169,21 +144,24 @@ button { cursor: pointer; background: var(--accent); color: var(--on-accent); bo
   display: block; padding: .5rem .6rem; border-radius: 5px;
 }
 .tool-search-results a { color: var(--text); text-decoration: none; }
-.tool-search-results a:hover, .tool-search-results a:focus-visible { background: var(--bg); outline: none; }
+.tool-search-results a:hover, .tool-search-results a:focus-visible { background: var(--bg); }
 .tool-search-results .no-tool-results { color: var(--muted); }
 .prose { max-width: 760px; }
 .prose h1, .prose h2 { margin-top: 1.6em; }
 .prose table { border-collapse: collapse; width: 100%; }
 .prose th, .prose td { border: 1px solid var(--border); padding: .5rem; text-align: left; }
+[hidden],
 .hidden { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .button { transition: none; }
+}
 
 @media (max-width: 600px) {
   header { gap: .75rem; }
-  header .logo { order: 0; }
-  header .theme-toggle { order: 1; margin-left: auto; }
-  .display-settings { order: 2; }
-  header .search { order: 3; flex: 1 1 100%; min-width: 100%; max-width: none; }
-  .header-preferences { order: 4; width: 100%; justify-content: flex-end; margin-left: 0; }
+  header .theme-toggle { margin-left: auto; }
+  header .search { flex: 1 1 100%; min-width: 100%; max-width: none; }
+  .header-preferences { width: 100%; justify-content: flex-end; margin-left: 0; }
 }
 
 /* consent overlay */
@@ -255,11 +233,8 @@ button { cursor: pointer; background: var(--accent); color: var(--on-accent); bo
 .tile h3 { margin: 0; font-size: 1.05rem; }
 .tile-actions { display: flex; gap: .35rem; flex-shrink: 0; }
 .tile .open, .tile .tile-star, .tile .tile-handle {
-  text-decoration: none; font-size: 1.1rem; line-height: 1; font-weight: 400;
-  padding: .25rem .5rem; border: 1px solid var(--border); border-radius: 6px;
-  background: transparent; color: var(--accent);
+  font-size: 1.1rem; font-weight: 400;
 }
-.tile .open:hover, .tile .tile-star:hover, .tile .tile-handle:hover { border-color: var(--accent); }
 .tile .tile-star[aria-pressed="true"] { color: var(--favorite); border-color: var(--favorite); }
 .tile .tile-handle { margin-right: .5rem; color: var(--muted); }
 .tile-head h3 { flex: 1; min-width: 0; }
@@ -332,13 +307,6 @@ button { cursor: pointer; background: var(--accent); color: var(--on-accent); bo
   margin-top: auto;
   justify-content: flex-end;
 }
-.offline-open-button {
-  background: transparent;
-  color: var(--accent);
-  border-color: var(--border);
-}
-.offline-open-button:hover { border-color: var(--accent); filter: none; }
-
 @media (max-width: 600px) {
   .download-tile { min-height: 190px; }
   .download-tile-title { padding-right: 0; padding-bottom: 2.75rem; }
@@ -390,58 +358,19 @@ button { cursor: pointer; background: var(--accent); color: var(--on-accent); bo
   gap: .75rem;
 }
 
-.epoch-live {
+.epoch-live-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: .5rem .75rem;
-  padding: .55rem .75rem;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg);
-}
-
-.epoch-live-label {
-  font-size: .85rem;
-  color: var(--muted);
-}
-
-.epoch-live-value {
-  font-family: ui-monospace, monospace;
-  font-size: 1.05rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--accent);
-}
-
-.epoch-live-actions {
-  display: flex;
   gap: .4rem;
-  margin-left: auto;
-}
-
-.epoch-btn {
-  padding: .3rem .6rem;
-  font-size: .85rem;
-}
-
-.epoch-btn-secondary,
-.epoch-copy {
-  background: transparent;
-  color: var(--muted);
-  border: 1px solid var(--border);
-}
-
-.epoch-btn-secondary:hover,
-.epoch-copy:hover:not(:disabled) {
-  border-color: var(--accent);
-  color: var(--text);
+  grid-column: 1 / -1;
 }
 
 .epoch-inputs {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
   gap: .75rem;
+  align-items: start;
 }
 
 .epoch-field-group {
@@ -475,6 +404,11 @@ button { cursor: pointer; background: var(--accent); color: var(--on-accent); bo
   font-variant-numeric: tabular-nums;
 }
 
+.epoch-field input.epoch-live-input {
+  color: var(--accent);
+  font-weight: 700;
+}
+
 .epoch-field input[aria-invalid="true"] {
   border-color: var(--danger);
 }
@@ -492,7 +426,7 @@ button { cursor: pointer; background: var(--accent); color: var(--on-accent); bo
 
 .epoch-outputs {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   gap: .5rem;
   margin: 0;
 }
@@ -530,24 +464,15 @@ button { cursor: pointer; background: var(--accent); color: var(--on-accent); bo
   min-width: 0;
 }
 
-.epoch-copy {
-  flex-shrink: 0;
-  padding: .2rem .45rem;
-  font-size: .78rem;
-}
+.epoch-copy { flex-shrink: 0; }
 
-.epoch-copy:disabled {
-  opacity: .45;
-  cursor: not-allowed;
+.tile:not(.tool-page-body) .epoch-inputs {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
 }
 
 @media (max-width: 500px) {
   .epoch-field-group {
     grid-template-columns: 1fr;
-  }
-
-  .epoch-live-actions {
-    margin-left: 0;
   }
 }
 
@@ -573,7 +498,7 @@ button { cursor: pointer; background: var(--accent); color: var(--on-accent); bo
     if (!header) return;
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'theme-toggle';
+    button.className = 'button button--secondary button--icon theme-toggle';
 
     function update() {
       const light = root.dataset.theme === 'light';
@@ -603,7 +528,7 @@ button { cursor: pointer; background: var(--accent); color: var(--on-accent); bo
   <main>
     <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">← Offline tools</a></nav>
     <h1>Unix Epoch Time Converter</h1>
-    <p class="desc">Convert between Unix timestamps and human-readable UTC or local dates.</p>
+    <p class="desc">Convert timestamps and dates; starts at the repository&#x27;s first commit.</p>
     <p class="offline-status works-offline">Works offline</p>
     
     <div id="tool-body" class="tile tool-page-body body"></div>
@@ -838,6 +763,7 @@ const UNIT_NAMES = {
 };
 
 const MAX_DATE_MS = 8.64e15;
+const REFERENCE_TIMESTAMP = '2026-10-10T14:47:40+02:00';
 
 const relativeFormatter = typeof Intl !== 'undefined' && Intl.RelativeTimeFormat
   ? new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
@@ -1019,41 +945,27 @@ async function copyText(text, button) {
 
 const offlineTool = {
   title: 'Unix Epoch Time Converter',
-  description: 'Convert between Unix timestamps and human-readable UTC or local dates.',
+  description: "Convert timestamps and dates; starts at the repository's first commit.",
   tags: ['unix', 'epoch', 'timestamp', 'time', 'date', 'utc', 'iso 8601', 'milliseconds', 'converter'],
   render(el) {
     const instanceId = ++instanceCount;
     const root = document.createElement('div');
     root.className = 'epoch-converter';
 
-    // Live current epoch bar
-    const liveBar = document.createElement('div');
-    liveBar.className = 'epoch-live';
+    const useNowButton = document.createElement('button');
+    useNowButton.type = 'button';
+    useNowButton.className = 'button';
+    useNowButton.textContent = 'Use current';
 
-    const liveLabel = document.createElement('span');
-    liveLabel.className = 'epoch-live-label';
-    liveLabel.textContent = 'Current Unix time';
-
-    const liveValue = document.createElement('code');
-    liveValue.className = 'epoch-live-value';
-    liveValue.setAttribute('aria-label', 'Current Unix timestamp in seconds');
+    const showLiveButton = document.createElement('button');
+    showLiveButton.type = 'button';
+    showLiveButton.className = 'button button--secondary';
+    showLiveButton.textContent = 'Show live';
+    showLiveButton.setAttribute('aria-pressed', 'false');
 
     const liveActions = document.createElement('div');
     liveActions.className = 'epoch-live-actions';
-
-    const useNowButton = document.createElement('button');
-    useNowButton.type = 'button';
-    useNowButton.className = 'epoch-btn';
-    useNowButton.textContent = 'Use now';
-
-    const copyNowButton = document.createElement('button');
-    copyNowButton.type = 'button';
-    copyNowButton.className = 'epoch-btn epoch-btn-secondary';
-    copyNowButton.textContent = 'Copy';
-    copyNowButton.setAttribute('aria-label', 'Copy current Unix timestamp');
-
-    liveActions.append(useNowButton, copyNowButton);
-    liveBar.append(liveLabel, liveValue, liveActions);
+    liveActions.append(useNowButton, showLiveButton);
 
     // Input controls
     const inputsGrid = document.createElement('div');
@@ -1063,11 +975,12 @@ const offlineTool = {
     const epochGroup = document.createElement('div');
     epochGroup.className = 'epoch-field-group';
 
+    const epochField = document.createElement('div');
+    epochField.className = 'epoch-field';
     const epochLabel = document.createElement('label');
-    epochLabel.className = 'epoch-field';
     const epochInputId = `epoch-ts-${instanceId}`;
     epochLabel.htmlFor = epochInputId;
-    epochLabel.append(document.createTextNode('Unix timestamp'));
+    epochLabel.textContent = 'Unix timestamp';
 
     const epochInput = document.createElement('input');
     epochInput.id = epochInputId;
@@ -1078,7 +991,7 @@ const offlineTool = {
     epochInput.placeholder = 'e.g. 1700000000';
     epochInput.setAttribute('aria-label', 'Unix timestamp');
     epochInput.setAttribute('aria-invalid', 'false');
-    epochLabel.append(epochInput);
+    epochField.append(epochLabel, epochInput);
 
     const unitLabel = document.createElement('label');
     unitLabel.className = 'epoch-field epoch-unit-field';
@@ -1096,7 +1009,7 @@ const offlineTool = {
       unitSelect.append(option);
     }
     unitLabel.append(unitSelect);
-    epochGroup.append(epochLabel, unitLabel);
+    epochGroup.append(epochField, unitLabel, liveActions);
 
     // Human date input + timezone mode
     const dateGroup = document.createElement('div');
@@ -1162,6 +1075,17 @@ const offlineTool = {
 
       const dt = document.createElement('dt');
       dt.textContent = title;
+      if (key === 'iso') {
+        const info = document.createElement('span');
+        const explanation = 'ISO 8601 uses T to separate date and time; Z means UTC.';
+        info.className = 'tool-info';
+        info.textContent = 'i';
+        info.title = explanation;
+        info.setAttribute('aria-label', explanation);
+        info.setAttribute('role', 'img');
+        info.tabIndex = 0;
+        dt.append(info);
+      }
 
       const dd = document.createElement('dd');
       const valueEl = document.createElement('span');
@@ -1173,7 +1097,7 @@ const offlineTool = {
       if (copyable) {
         copyBtn = document.createElement('button');
         copyBtn.type = 'button';
-        copyBtn.className = 'epoch-copy';
+        copyBtn.className = 'button button--secondary epoch-copy';
         copyBtn.textContent = 'Copy';
         copyBtn.disabled = true;
         copyBtn.setAttribute('aria-label', `Copy ${title}`);
@@ -1277,10 +1201,56 @@ const offlineTool = {
       updateFromEpoch();
     }
 
+    let liveTimerId = null;
+    let savedEpochState = null;
+
     function updateLiveClock() {
-      liveValue.textContent = String(Math.floor(Date.now() / 1000));
-      if (activeDate) {
-        rows.relative.valueEl.textContent = formatRelative(activeDate);
+      epochInput.value = formatEpochForUnit(Date.now(), unitSelect.value);
+      updateFromEpoch();
+    }
+
+    function toggleLiveClock() {
+      if (liveTimerId === null) {
+        savedEpochState = {
+          value: epochInput.value,
+          unit: unitSelect.value,
+          timezone: tzSelect.value,
+        };
+        epochInput.readOnly = true;
+        epochInput.classList.add('epoch-live-input');
+        dateInput.disabled = true;
+        unitSelect.disabled = true;
+        tzSelect.disabled = true;
+        useNowButton.disabled = true;
+        showLiveButton.textContent = 'Hide live';
+        showLiveButton.setAttribute('aria-pressed', 'true');
+        updateLiveClock();
+        liveTimerId = window.setInterval(() => {
+          if (!root.isConnected) {
+            window.clearInterval(liveTimerId);
+            liveTimerId = null;
+            return;
+          }
+          updateLiveClock();
+        }, 1000);
+      } else {
+        window.clearInterval(liveTimerId);
+        liveTimerId = null;
+        epochInput.readOnly = false;
+        epochInput.classList.remove('epoch-live-input');
+        dateInput.disabled = false;
+        unitSelect.disabled = false;
+        tzSelect.disabled = false;
+        useNowButton.disabled = false;
+        showLiveButton.textContent = 'Show live';
+        showLiveButton.setAttribute('aria-pressed', 'false');
+        if (savedEpochState) {
+          epochInput.value = savedEpochState.value;
+          unitSelect.value = savedEpochState.unit;
+          tzSelect.value = savedEpochState.timezone;
+          savedEpochState = null;
+        }
+        updateFromEpoch();
       }
     }
 
@@ -1298,21 +1268,13 @@ const offlineTool = {
       }
     });
     useNowButton.addEventListener('click', setNow);
-    copyNowButton.addEventListener('click', () => copyText(liveValue.textContent, copyNowButton));
+    showLiveButton.addEventListener('click', toggleLiveClock);
 
-    root.append(liveBar, inputsGrid, status, outputs);
+    root.append(inputsGrid, status, outputs);
     el.append(root);
 
-    updateLiveClock();
-    setNow();
-
-    const timerId = window.setInterval(() => {
-      if (!root.isConnected) {
-        window.clearInterval(timerId);
-        return;
-      }
-      updateLiveClock();
-    }, 1000);
+    epochInput.value = String(Math.floor(Date.parse(REFERENCE_TIMESTAMP) / 1000));
+    updateFromEpoch();
   },
 };
 
